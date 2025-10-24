@@ -1,0 +1,150 @@
+{
+  "common": {
+    "back": "رجوع",
+    "loading": "جار التحميل...",
+    "error": "خطأ",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "done": "تم",
+    "viewAll": "عرض الكل",
+    "search": "بحث",
+    "filter": "تصفية",
+    "sort": "ترتيب"
+  },
+  "auth": {
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "هل نسيت كلمة المرور؟",
+    "createAccount": "إنشاء حساب",
+    "alreadyHaveAccount": "هل لديك حساب بالفعل؟",
+    "dontHaveAccount": "ليس لديك حساب؟"
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "explore": "استكشاف",
+    "library": "المكتبة",
+    "account": "الحساب"
+  },
+  "home": {
+    "welcome": "مرحباً",
+    "welcomeBack": "مرحباً بعودتك، {{name}}!",
+    "recentlyVisited": "تم زيارتها مؤخراً",
+    "continue": "متابعة",
+    "resumePart": "استئناف الجزء {{part}}",
+    "loadingContent": "جار تحميل المحتوى...",
+    "failedToLoadContent": "فشل في تحميل المحتوى",
+    "noContentAvailable": "لا يوجد محتوى متاح",
+    "featuredBooks": "كتب مميزة",
+    "popularCategories": "الفئات الشائعة",
+    "trendingNow": "الأكثر رواجاً",
+    "recentlyAdded": "المضاف مؤخراً"
+  },
+  "book": {
+    "aboutBook": "عن الكتاب",
+    "aboutAuthors": "عن المؤلفين",
+    "keyParts": "الأجزاء الرئيسية",
+    "readTime": "وقت القراءة",
+    "minutes": "دقائق",
+    "startReading": "ابدأ القراءة",
+    "continueReading": "متابعة القراءة",
+    "markAsRead": "تم قراءته",
+    "addToLibrary": "إضافة إلى المكتبة",
+    "moreLikeThis": "المزيد مثل هذا",
+    "otherBooksByAuthor": "كتب أخرى بواسطة",
+    "seeMore": "عرض المزيد",
+    "seeLess": "عرض أقل",
+    "seeAuthor": "عرض المؤلف",
+    "genres": "الأنواع",
+    "genre": "النوع",
+    "whatsInside": "ما الذي في الداخل",
+    "part": "جزء",
+    "failedToLoad": "فشل تحميل الكتاب",
+    "tabs": {
+      "parts": "الأجزاء",
+      "preface": "البداية",
+      "genre": "النوع",
+      "moreLikeThis": "المزيد مثل هذا",
+      "aboutAuthor": "كتب المؤلف"
+    }
+  },
+  "reading": {
+    "keyTakeaways": "النقاط الرئيسية",
+    "readingSettings": "إعدادات القراءة",
+    "fontSize": "حجم الخط",
+    "lineSpacing": "تباعد الأسطر",
+    "compact": "مضغوط",
+    "default": "افتراضي",
+    "comfortable": "مريح",
+    "previous": "السابق",
+    "continue": "متابعة",
+    "complete": "إكمال",
+    "completed": "مكتمل",
+    "estimatedTime": "الوقت المقدر",
+    "partOf": "الجزء {{current}} من {{total}}"
+  },
+  "category": {
+    "categories": "الفئات",
+    "books": "الكتب",
+    "book": "كتاب",
+    "booksCount": "{{count}} كتاب",
+    "noBooksFound": "لم يتم العثور على كتب في هذه الفئة",
+    "failedToLoad": "فشل تحميل الفئة"
+  },
+  "collection": {
+    "collections": "المجموعات",
+    "books": "الكتب",
+    "book": "كتاب",
+    "booksCount": "{{count}} كتاب",
+    "noBooksFound": "لم يتم العثور على كتب في هذه المجموعة",
+    "failedToLoad": "فشل تحميل المجموعة"
+  },
+  "search": {
+    "searchPlaceholder": "البحث عن الكتب...",
+    "searching": "جاري البحث...",
+    "resultsFound": "تم العثور على {{count}} {{books}}",
+    "book": "كتاب",
+    "books": "كتب",
+    "noResults": "لم يتم العثور على كتب",
+    "noResultsSubtext": "حاول البحث باستخدام كلمات مختلفة",
+    "discoverTitle": "اكتشف الكتب",
+    "discoverSubtext": "ابحث عن كتبك ومؤلفيك المفضلين",
+    "searchFailed": "فشل البحث عن الكتب"
+  },
+  "settings": {
+    "settings": "الإعدادات",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "notifications": "الإشعارات",
+    "privacy": "الخصوصية",
+    "termsOfService": "شروط الخدمة",
+    "aboutApp": "عن التطبيق",
+    "version": "الإصدار",
+    "lightMode": "الوضع الفاتح",
+    "darkMode": "الوضع الداكن",
+    "systemDefault": "النظام الافتراضي",
+    "themePreference": "تفضيل المظهر",
+    "myAccount": "حسابي",
+    "signOutConfirm": "هل أنت متأكد من تسجيل الخروج؟",
+    "signOutTitle": "تسجيل الخروج",
+    "helpSupport": "مساعدة ودعم"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिंदी (Hindi)",
+    "ar": "العربية (Arabic)",
+    "id": "Bahasa Indonesia"
+  },
+  "errors": {
+    "somethingWentWrong": "حدث خطأ ما",
+    "networkError": "خطأ في الشبكة. يرجى التحقق من الاتصال.",
+    "notFound": "غير موجود",
+    "unauthorized": "وصول غير مصرح به",
+    "tryAgain": "يرجى المحاولة مرة أخرى"
+  }
+}

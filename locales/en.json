@@ -1,0 +1,152 @@
+{
+  "common": {
+    "back": "Back",
+    "loading": "Loading...",
+    "error": "Error",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "done": "Done",
+    "viewAll": "View All",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "createAccount": "Create Account",
+    "alreadyHaveAccount": "Already have an account?",
+    "dontHaveAccount": "Don't have an account?"
+  },
+  "tabs": {
+    "home": "Home",
+    "explore": "Explore",
+    "library": "Library",
+    "account": "Account"
+  },
+  "home": {
+    "welcome": "Welcome",
+    "welcomeBack": "Welcome Back, {{name}}!",
+    "recentlyVisited": "Recently Visited",
+    "continue": "Continue",
+    "resumePart": "Resume Part {{part}}",
+    "loadingContent": "Loading content...",
+    "failedToLoadContent": "Failed to load content",
+    "noContentAvailable": "No content available",
+    "featuredBooks": "Featured Books",
+    "popularCategories": "Popular Categories",
+    "trendingNow": "Trending Now",
+    "recentlyAdded": "Recently Added"
+  },
+  "book": {
+    "aboutBook": "About the Book",
+    "aboutAuthors": "About the Authors",
+    "keyParts": "Key Parts",
+    "readTime": "Read Time",
+    "minutes": "minutes",
+    "parts": "parts",
+    "min": "min",
+    "startReading": "Start Reading",
+    "continueReading": "Continue Reading",
+    "markAsRead": "Mark as Read",
+    "addToLibrary": "Add to Library",
+    "moreLikeThis": "More like this",
+    "otherBooksByAuthor": "Other books by",
+    "seeMore": "see more",
+    "seeLess": "see less",
+    "seeAuthor": "See Author",
+    "genres": "Genres",
+    "genre": "Genre",
+    "whatsInside": "What's inside",
+    "part": "Part",
+    "failedToLoad": "Failed to load book details",
+    "tabs": {
+      "parts": "Parts",
+      "preface": "Preface",
+      "genre": "Genre",
+      "moreLikeThis": "More like this",
+      "aboutAuthor": "About Author"
+    }
+  },
+  "reading": {
+    "keyTakeaways": "Key Takeaways",
+    "readingSettings": "Reading Settings",
+    "fontSize": "Font Size",
+    "lineSpacing": "Line Spacing",
+    "compact": "Compact",
+    "default": "Default",
+    "comfortable": "Comfortable",
+    "previous": "Previous",
+    "continue": "Continue",
+    "complete": "Complete",
+    "completed": "Completed",
+    "estimatedTime": "Estimated time",
+    "partOf": "Part {{current}} of {{total}}"
+  },
+  "category": {
+    "categories": "Categories",
+    "books": "Books",
+    "book": "book",
+    "booksCount": "{{count}} books",
+    "noBooksFound": "No books found in this category",
+    "failedToLoad": "Failed to load category"
+  },
+  "collection": {
+    "collections": "Collections",
+    "books": "Books",
+    "book": "book",
+    "booksCount": "{{count}} books",
+    "noBooksFound": "No books found in this collection",
+    "failedToLoad": "Failed to load collection"
+  },
+  "search": {
+    "searchPlaceholder": "Search for books...",
+    "searching": "Searching...",
+    "resultsFound": "Found {{count}} {{books}}",
+    "book": "book",
+    "books": "books",
+    "noResults": "No books found",
+    "noResultsSubtext": "Try searching with different keywords",
+    "discoverTitle": "Discover Books",
+    "discoverSubtext": "Search for your favorite books and authors",
+    "searchFailed": "Failed to search books"
+  },
+  "settings": {
+    "settings": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themePreference": "Theme Preference",
+    "notifications": "Notifications",
+    "privacy": "Privacy & Security",
+    "termsOfService": "Terms of Service",
+    "aboutApp": "About ReadVerse",
+    "helpSupport": "Help & Support",
+    "version": "Version",
+    "lightMode": "Light Mode",
+    "darkMode": "Dark Mode",
+    "systemDefault": "System Default",
+    "myAccount": "My Account",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutTitle": "Sign Out"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिंदी (Hindi)",
+    "ar": "العربية (Arabic)",
+    "id": "Bahasa Indonesia"
+  },
+  "errors": {
+    "somethingWentWrong": "Something went wrong",
+    "networkError": "Network error. Please check your connection.",
+    "notFound": "Not found",
+    "unauthorized": "Unauthorized access",
+    "tryAgain": "Please try again"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "common": {
+    "back": "वापस",
+    "loading": "लोड हो रहा है...",
+    "error": "त्रुटि",
+    "retry": "पुनः प्रयास करें",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "delete": "हटाएं",
+    "edit": "संपादित करें",
+    "done": "पूर्ण",
+    "viewAll": "सभी देखें",
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "sort": "क्रमबद्ध करें"
+  },
+  "auth": {
+    "signIn": "साइन इन करें",
+    "signUp": "साइन अप करें",
+    "signOut": "साइन आउट",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "createAccount": "खाता बनाएं",
+    "alreadyHaveAccount": "क्या आपके पास पहले से एक खाता मौजूद है?",
+    "dontHaveAccount": "क्या आपके पास खाता नहीं है?"
+  },
+  "tabs": {
+    "home": "होम",
+    "explore": "एक्सप्लोर",
+    "library": "लाइब्रेरी",
+    "account": "खाता"
+  },
+  "home": {
+    "welcome": "स्वागत है",
+    "welcomeBack": "वापसी पर स्वागत, {{name}}!",
+    "recentlyVisited": "हाल ही में देखा गया",
+    "continue": "जारी रखें",
+    "resumePart": "भाग {{part}} से फिर से शुरू करें",
+    "loadingContent": "सामग्री लोड हो रही है...",
+    "failedToLoadContent": "सामग्री लोड करने में विफल",
+    "noContentAvailable": "कोई सामग्री उपलब्ध नहीं है",
+    "featuredBooks": "विशेष पुस्तकें",
+    "popularCategories": "लोकप्रिय श्रेणियां",
+    "trendingNow": "ट्रेंडिंग",
+    "recentlyAdded": "हाल ही में जोड़ा गया"
+  },
+  "book": {
+    "aboutBook": "पुस्तक के बारे में",
+    "aboutAuthors": "लेखकों के बारे में",
+    "keyParts": "मुख्य भाग",
+    "readTime": "पढ़ने का समय",
+    "minutes": "मिनट",
+    "startReading": "पढ़ना शुरू करें",
+    "continueReading": "पढ़ना जारी रखें",
+    "markAsRead": "पढ़ा हुआ चिह्नित करें",
+    "addToLibrary": "लाइब्रेरी में जोड़ें",
+    "moreLikeThis": "इस जैसे और",
+    "otherBooksByAuthor": "इनकी अन्य पुस्तकें",
+    "seeMore": "और देखें",
+    "seeLess": "कम देखें",
+    "seeAuthor": "लेखक देखें",
+    "genres": "शैलियाँ",
+    "genre": "श्रेणी",
+    "whatsInside": "अंदर क्या है",
+    "part": "भाग",
+    "failedToLoad": "पुस्तक का लोड करने में विफल",
+    "tabs": {
+        "parts": "भाग",
+        "preface": "प्रारंभ",
+        "genre": "श्रेणी",
+        "moreLikeThis": "इस जैसे और",
+        "aboutAuthor": "लेखक की पुस्तकें"
+    }
+  },
+  "reading": {
+    "keyTakeaways": "मुख्य बातें",
+    "readingSettings": "पढ़ने की सेटिंग्स",
+    "fontSize": "फ़ॉन्ट आकार",
+    "lineSpacing": "पंक्ति स्थान",
+    "compact": "संक्षिप्त",
+    "default": "डिफ़ॉल्ट",
+    "comfortable": "आरामदायक",
+    "previous": "पिछला",
+    "continue": "जारी रखें",
+    "complete": "पूर्ण करें",
+    "completed": "पूर्ण हुआ",
+    "estimatedTime": "अनुमानित समय",
+    "partOf": "भाग {{current}} का {{total}}"
+  },
+  "category": {
+    "categories": "श्रेणियाँ",
+    "books": "पुस्तकें",
+    "book": "पुस्तक",
+    "booksCount": "{{count}} पुस्तकें",
+    "noBooksFound": "इस श्रेणी में कोई पुस्तक नहीं मिली",
+    "failedToLoad": "श्रेणी लोड करने में विफल"
+  },
+  "collection": {
+    "collections": "संग्रह",
+    "books": "पुस्तकें",
+    "book": "पुस्तक",
+    "booksCount": "{{count}} पुस्तकें",
+    "noBooksFound": "इस संग्रह में कोई पुस्तक नहीं मिली",
+    "failedToLoad": "संग्रह लोड करने में विफल"
+  },
+  "search": {
+    "searchPlaceholder": "पुस्तकें खोजें...",
+    "searching": "खोज रहे हैं...",
+    "resultsFound": "{{count}} {{books}} मिली",
+    "book": "पुस्तक",
+    "books": "पुस्तकें",
+    "noResults": "कोई पुस्तक नहीं मिली",
+    "noResultsSubtext": "अलग शब्दों से खोजने का प्रयास करें",
+    "discoverTitle": "पुस्तकें खोजें",
+    "discoverSubtext": "अपनी पसंदीदा पुस्तकें और लेखक खोजें",
+    "searchFailed": "पुस्तकें खोजने में विफल"
+  },
+  "settings": {
+    "settings": "सेटिंग्स",
+    "language": "भाषा",
+    "theme": "थीम",
+    "notifications": "सूचनाएं",
+    "privacy": "गोपनीयता",
+    "termsOfService": "सेवा की शर्तें",
+    "aboutApp": "ऐप के बारे में",
+    "version": "संस्करण",
+    "lightMode": "लाइट मोड",
+    "darkMode": "डार्क मोड",
+    "systemDefault": "सिस्टम डिफ़ॉल्ट",
+    "themePreference": "थीम प्राथमिकता",
+    "myAccount": "मेरा खाता",
+    "signOutConfirm": "क्या आप लॉग आउट करना चाहते हैं?",
+    "signOutTitle": "लॉग आउट",
+    "helpSupport": "मदद और समर्थन"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिंदी (Hindi)",
+    "ar": "العربية (Arabic)",
+    "id": "Bahasa Indonesia"
+  },
+  "errors": {
+    "somethingWentWrong": "कुछ गलत हो गया",
+    "networkError": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें।",
+    "notFound": "नहीं मिला",
+    "unauthorized": "अनधिकृत पहुंच",
+    "tryAgain": "कृपया पुनः प्रयास करें"
+  }
+}

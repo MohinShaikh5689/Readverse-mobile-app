@@ -1,0 +1,150 @@
+{
+  "common": {
+    "back": "Kembali",
+    "loading": "Memuat...",
+    "error": "Kesalahan",
+    "retry": "Coba Lagi",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "edit": "Edit",
+    "done": "Selesai",
+    "viewAll": "Lihat Semua",
+    "search": "Cari",
+    "filter": "Filter",
+    "sort": "Urutkan"
+  },
+  "auth": {
+    "signIn": "Masuk",
+    "signUp": "Daftar",
+    "signOut": "Keluar",
+    "email": "Email",
+    "password": "Kata Sandi",
+    "forgotPassword": "Lupa Kata Sandi?",
+    "createAccount": "Buat Akun",
+    "alreadyHaveAccount": "Sudah punya akun?",
+    "dontHaveAccount": "Belum punya akun?"
+  },
+  "tabs": {
+    "home": "Beranda",
+    "explore": "Jelajah",
+    "library": "Perpustakaan",
+    "account": "Akun"
+  },
+  "home": {
+    "welcome": "Selamat Datang",
+    "welcomeBack": "Selamat Datang Kembali, {{name}}!",
+    "recentlyVisited": "Baru Dikunjungi",
+    "continue": "Lanjutkan",
+    "resumePart": "Lanjutkan Bagian {{part}}",
+    "loadingContent": "Memuat konten...",
+    "failedToLoadContent": "Gagal memuat konten",
+    "noContentAvailable": "Tidak ada konten tersedia",
+    "featuredBooks": "Buku Pilihan",
+    "popularCategories": "Kategori Populer",
+    "trendingNow": "Sedang Trending",
+    "recentlyAdded": "Baru Ditambahkan"
+  },
+  "book": {
+    "aboutBook": "Tentang Buku",
+    "aboutAuthors": "Tentang Penulis",
+    "keyParts": "Bagian Utama",
+    "readTime": "Waktu Baca",
+    "minutes": "menit",
+    "startReading": "Mulai Membaca",
+    "continueReading": "Lanjutkan Membaca",
+    "markAsRead": "Tandai Telah Dibaca",
+    "addToLibrary": "Tambah ke Perpustakaan",
+    "moreLikeThis": "Lainnya seperti ini",
+    "otherBooksByAuthor": "Buku lain oleh",
+    "seeMore": "lihat lebih banyak",
+    "seeLess": "lihat lebih sedikit",
+    "seeAuthor": "Lihat Penulis",
+    "genres": "Genre",
+    "genre": "Genre",
+    "whatsInside": "Apa yang ada di dalam",
+    "part": "Bagian",
+    "failedToLoad": "Gagal memuat informasi buku",
+    "tabs": {
+       "parts": "Bagian",
+       "preface": "Kata Pengantar",
+       "genre": "Genre",
+       "moreLikeThis": "Lainnya seperti ini",
+       "aboutAuthor": "Buku Penulis"
+    }
+  },
+  "reading": {
+    "keyTakeaways": "Poin Penting",
+    "readingSettings": "Pengaturan Membaca",
+    "fontSize": "Ukuran Font",
+    "lineSpacing": "Spasi Baris",
+    "compact": "Ringkas",
+    "default": "Standar",
+    "comfortable": "Nyaman",
+    "previous": "Sebelumnya",
+    "continue": "Lanjutkan",
+    "complete": "Selesai",
+    "completed": "Telah Selesai",
+    "estimatedTime": "Perkiraan waktu",
+    "partOf": "Bagian {{current}} dari {{total}}"
+  },
+  "category": {
+    "categories": "Kategori",
+    "books": "Buku",
+    "book": "buku",
+    "booksCount": "{{count}} buku",
+    "noBooksFound": "Tidak ada buku ditemukan dalam kategori ini",
+    "failedToLoad": "Gagal memuat kategori"
+  },
+  "collection": {
+    "collections": "Koleksi",
+    "books": "Buku",
+    "book": "buku",
+    "booksCount": "{{count}} buku",
+    "noBooksFound": "Tidak ada buku ditemukan dalam koleksi ini",
+    "failedToLoad": "Gagal memuat koleksi"
+  },
+  "search": {
+    "searchPlaceholder": "Cari buku...",
+    "searching": "Mencari...",
+    "resultsFound": "Ditemukan {{count}} {{books}}",
+    "book": "buku",
+    "books": "buku",
+    "noResults": "Buku tidak ditemukan",
+    "noResultsSubtext": "Coba cari dengan kata kunci yang berbeda",
+    "discoverTitle": "Temukan Buku",
+    "discoverSubtext": "Cari buku dan penulis favorit Anda",
+    "searchFailed": "Gagal mencari buku"
+  },
+  "settings": {
+    "settings": "Pengaturan",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "notifications": "Notifikasi",
+    "privacy": "Privasi",
+    "termsOfService": "Ketentuan Layanan",
+    "aboutApp": "Tentang Aplikasi",
+    "version": "Versi",
+    "lightMode": "Mode Terang",
+    "darkMode": "Mode Gelap",
+    "systemDefault": "Standar Sistem",
+    "themePreference": "Preferensi Tema",
+    "myAccount": "Akun Saya",
+    "signOutConfirm": "Apakah Anda yakin ingin keluar?",
+    "signOutTitle": "Keluar",
+    "helpSupport": "Bantuan dan Dukungan"
+  },
+  "languages": {
+    "en": "English",
+    "hi": "हिंदी (Hindi)",
+    "ar": "العربية (Arabic)",
+    "id": "Bahasa Indonesia"
+  },
+  "errors": {
+    "somethingWentWrong": "Terjadi kesalahan",
+    "networkError": "Kesalahan jaringan. Periksa koneksi Anda.",
+    "notFound": "Tidak ditemukan",
+    "unauthorized": "Akses tidak diizinkan",
+    "tryAgain": "Silakan coba lagi"
+  }
+}
