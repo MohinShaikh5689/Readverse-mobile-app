@@ -7,6 +7,7 @@ import { SplashScreen } from '@/components/splash-screen';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { I18nProvider } from '@/contexts/i18n-context';
 import { ThemeProvider, useTheme } from '@/contexts/theme-context';
+import { ReaderProvider } from '@/hooks/manga.hook';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const queryClient = new QueryClient();
@@ -66,7 +67,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <RootLayoutNav />
+            <ReaderProvider>
+              <RootLayoutNav />
+            </ReaderProvider>
           </AuthProvider>
         </QueryClientProvider>
       </ThemeProvider>

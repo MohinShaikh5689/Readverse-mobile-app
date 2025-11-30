@@ -1,5 +1,6 @@
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/contexts/theme-context";
+import { useReaderContext } from "@/hooks/manga.hook";
 import { useMangaChapters, useMangaDetails } from "@/hooks/use-api";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -15,21 +16,44 @@ export default function MangaDetailsPage() {
   const { colors } = useTheme();
   const decodedId = id ? decodeURIComponent(id) : "";
   const [isDescriptionExpanded, setIsDescriptionExpanded] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState('Chapters');
 
   const descriptionRef = React.useRef<View>(null);
   const chaptersRef = React.useRef<View>(null);
   const genreRef = React.useRef<View>(null);
   const scrollViewRef = React.useRef<ScrollView>(null);
 
+  // Get reader context to maintain global state
+  const { setMangaId, setMangaDetails, setChapterList, setLastReadChapterUrl } = useReaderContext();
+
+  console.log("Decoded ID:", decodedId);
+
   const { data: mangaData, isLoading: mangaLoading, isError: mangaError } = useMangaDetails(decodedId);
   const { data: chaptersData, isLoading: chaptersLoading, isError: chaptersError } = useMangaChapters(decodedId);
+  console.log(mangaData);
+  console.log(chaptersData);
+
+  // Update global state when data is loaded
+  React.useEffect(() => {
+    if (mangaData && decodedId) {
+      setMangaId(decodedId);
+      setMangaDetails(mangaData);
+    }
+  }, [mangaData, decodedId, setMangaId, setMangaDetails]);
+
+  React.useEffect(() => {
+    if (chaptersData?.chapters) {
+      setChapterList(chaptersData.chapters);
+    }
+  }, [chaptersData, setChapterList]);
+
 
   const handleBackPress = () => {
     router.back();
   };
 
   const handleChapterPress = (chapterUrl: string) => {
+    // Save the last read chapter URL in context
+    setLastReadChapterUrl(chapterUrl);
     router.push({
       pathname: '/manga/read/[id]',
       params: { id: encodeURIComponent(chapterUrl) },

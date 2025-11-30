@@ -1,3 +1,4 @@
+import { useReaderContext } from '@/hooks/manga.hook';
 import { useMangaPages } from '@/hooks/use-api';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,6 +11,51 @@ export default function ReadMangaPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { data: pagesData, isLoading, isError } = useMangaPages(id);
+  
+  // Get global state from reader context
+  const { chapterList, lastReadChapterUrl, setLastReadChapterUrl } = useReaderContext();
+  
+  console.log(pagesData);
+
+  // Find current chapter index and navigation options
+  const currentChapterIndex = React.useMemo(() => {
+    if (!chapterList || !id) return -1;
+    const decodedId = decodeURIComponent(id);
+    return chapterList.findIndex(chapter => chapter.url === decodedId);
+  }, [chapterList, id]);
+
+  const hasNextChapter = currentChapterIndex >= 0 && currentChapterIndex < (chapterList?.length ?? 0) - 1;
+  const hasPreviousChapter = currentChapterIndex > 0;
+
+  const handleNextChapter = () => {
+    if (hasNextChapter && chapterList) {
+      const nextChapter = chapterList[currentChapterIndex + 1];
+      setLastReadChapterUrl(nextChapter.url);
+      router.push({
+        pathname: '/manga/read/[id]',
+        params: { id: encodeURIComponent(nextChapter.url) },
+      });
+    }
+  };
+
+  const handlePreviousChapter = () => {
+    if (hasPreviousChapter && chapterList) {
+      const previousChapter = chapterList[currentChapterIndex - 1];
+      setLastReadChapterUrl(previousChapter.url);
+      router.push({
+        pathname: '/manga/read/[id]',
+        params: { id: encodeURIComponent(previousChapter.url) },
+      });
+    }
+  };
+
+  const currentChapterTitle = React.useMemo(() => {
+    if (currentChapterIndex >= 0 && chapterList) {
+      return chapterList[currentChapterIndex].title;
+    }
+    return 'Unknown Chapter';
+  }, [currentChapterIndex, chapterList]);
+
 
 
   const pages = pagesData?.pages.map(page => page.imageUrl) || [];
@@ -180,9 +226,9 @@ export default function ReadMangaPage() {
           <Ionicons name="arrow-back" size={24} color="white" />
         </TouchableOpacity>
         
-        <View style={styles.pageInfo}>
-          <Text style={styles.pageInfoText}>
-            {pagesData.length} pages
+        <View style={styles.chapterInfo}>
+          <Text style={styles.chapterTitle} numberOfLines={1}>
+            {currentChapterTitle}
           </Text>
         </View>
       </View>
@@ -206,6 +252,33 @@ export default function ReadMangaPage() {
           </View>
         )}
       />
+
+      {/* Bottom Navigation Controls */}
+      {(hasPreviousChapter || hasNextChapter) && (
+        <View style={styles.bottomControls}>
+          <TouchableOpacity
+            style={[styles.navButton, !hasPreviousChapter && styles.navButtonDisabled]}
+            onPress={handlePreviousChapter}
+            disabled={!hasPreviousChapter}
+          >
+            <Ionicons name="chevron-back" size={24} color={hasPreviousChapter ? "white" : "#666"} />
+            <Text style={[styles.navButtonText, !hasPreviousChapter && styles.navButtonTextDisabled]}>
+              Previous
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.navButton, !hasNextChapter && styles.navButtonDisabled]}
+            onPress={handleNextChapter}
+            disabled={!hasNextChapter}
+          >
+            <Text style={[styles.navButtonText, !hasNextChapter && styles.navButtonTextDisabled]}>
+              Next
+            </Text>
+            <Ionicons name="chevron-forward" size={24} color={hasNextChapter ? "white" : "#666"} />
+          </TouchableOpacity>
+        </View>
+      )}
     </SafeAreaProvider >
   );
 }
@@ -260,6 +333,17 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 8,
   },
+  chapterInfo: {
+    flex: 1,
+    marginLeft: 12,
+    alignItems: 'flex-end',
+  },
+  chapterTitle: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
   pageInfo: {
     backgroundColor: 'rgba(0,0,0,0.7)',
     paddingVertical: 6,
@@ -268,7 +352,38 @@ const styles = StyleSheet.create({
   },
   pageInfoText: {
     color: 'white',
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  bottomControls: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    zIndex: 10,
+  },
+  navButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(155, 129, 229, 0.2)',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    gap: 8,
+  },
+  navButtonDisabled: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  navButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  navButtonTextDisabled: {
+    color: '#666',
   },
 });

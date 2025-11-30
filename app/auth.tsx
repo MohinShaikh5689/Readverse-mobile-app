@@ -9,8 +9,6 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Animated,
-  Dimensions,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -23,8 +21,6 @@ import {
 
 WebBrowser.maybeCompleteAuthSession();
 
-const { width, height } = Dimensions.get('window');
-
 export default function AuthScreen() {
   const { signIn, signUp } = useAuth();
   const { colors, activeTheme } = useTheme();
@@ -35,7 +31,6 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [scaleAnim] = useState(new Animated.Value(1));
 
   // Handle Google Sign In with Supabase OAuth
   const handleGoogleSignIn = async () => {
@@ -218,147 +213,122 @@ export default function AuthScreen() {
     }
   };
 
-  const animateButton = () => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, {
-        toValue: 0.95,
-        duration: 100,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  };
-
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={styles.container}
     >
-      {/* Background gradient overlay */}
-      <View style={styles.gradientContainer}>
-        {activeTheme === 'dark' ? (
-          <LinearGradient
-            colors={['#1a1a2e', '#16213e', '#0f3460']}
-            style={styles.gradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          />
-        ) : (
-          <LinearGradient
-            colors={['#667eea', '#764ba2', '#f093fb']}
-            style={styles.gradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          />
-        )}
+      {/* Top gradient wave section */}
+      <View style={styles.topSection}>
+        <LinearGradient
+          colors={activeTheme === 'dark' ? ['#0A84FF', '#0066CC'] : ['#007AFF', '#0055D4']}
+          style={styles.gradientWave}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        >
+          <View style={styles.waveOverlay} />
+        </LinearGradient>
       </View>
 
+      {/* Bottom white card section */}
       <ScrollView
+        style={[styles.bottomSection, { backgroundColor: colors.background }]}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        bounces={false}
       >
-        {/* App Logo/Icon */}
-        <View style={styles.logoContainer}>
-          <View style={[styles.logoCircle, { backgroundColor: colors.card }]}>
-            <Ionicons name="book" size={80} color={colors.primary} />
-          </View>
-        </View>
+        <View style={styles.cardContainer}>
+          {/* Title */}
+          <Text style={[styles.title, { color: colors.text }]}>
+            {isSignUp ? 'Sign up' : 'Sign in'}
+          </Text>
 
-        {/* Title */}
-        <Text style={[styles.title, { color: colors.text }]}>
-          {isSignUp ? 'Create Account' : 'Welcome Back'}
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {isSignUp
-            ? 'Sign up to start your reading journey'
-            : 'Sign in to continue reading'}
-        </Text>
-
-        {/* Form */}
-        <View style={styles.formContainer}>
           {/* Email Input */}
-          <View style={[styles.inputContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Ionicons name="mail-outline" size={20} color={colors.textSecondary} />
-            <TextInput
-              style={[styles.input, { color: colors.text }]}
-              placeholder="Email"
-              placeholderTextColor={colors.textSecondary}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
+          <View style={styles.inputGroup}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Email</Text>
+            <View style={styles.inputContainer}>
+              <Ionicons name="mail-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+              <TextInput
+                style={[styles.input, { color: colors.text }]}
+                placeholder="i.demo@email.com"
+                placeholderTextColor={colors.textSecondary}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
+            <View style={[styles.underline, { backgroundColor: colors.border }]} />
           </View>
 
           {/* Password Input */}
-          <View style={[styles.inputContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
-            <TextInput
-              style={[styles.input, { color: colors.text }]}
-              placeholder="Password"
-              placeholderTextColor={colors.textSecondary}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-            />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Ionicons
-                name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                size={20}
-                color={colors.textSecondary}
+          <View style={styles.inputGroup}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Password</Text>
+            <View style={styles.inputContainer}>
+              <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+              <TextInput
+                style={[styles.input, { color: colors.text }]}
+                placeholder="enter your password"
+                placeholderTextColor={colors.textSecondary}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
               />
-            </TouchableOpacity>
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <Ionicons
+                  name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                  size={20}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={[styles.underline, { backgroundColor: colors.border }]} />
           </View>
 
           {/* Confirm Password (Sign Up only) */}
           {isSignUp && (
-            <View style={[styles.inputContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
-              <TextInput
-                style={[styles.input, { color: colors.text }]}
-                placeholder="Confirm Password"
-                placeholderTextColor={colors.textSecondary}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-              />
+            <View style={styles.inputGroup}>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>Confirm Password</Text>
+              <View style={styles.inputContainer}>
+                <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} style={styles.inputIcon} />
+                <TextInput
+                  style={[styles.input, { color: colors.text }]}
+                  placeholder="confirm your password"
+                  placeholderTextColor={colors.textSecondary}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                />
+              </View>
+              <View style={[styles.underline, { backgroundColor: colors.border }]} />
             </View>
           )}
 
-          {/* Auth Button */}
-          <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-            <TouchableOpacity
-              style={[styles.authButton, { backgroundColor: colors.primary }]}
-              onPress={() => {
-                animateButton();
-                handleAuth();
-              }}
-              disabled={loading}
-              activeOpacity={0.8}
+          {/* Login Button */}
+          <TouchableOpacity
+            onPress={handleAuth}
+            disabled={loading}
+            activeOpacity={0.8}
+            style={{ marginTop: 32 }}
+          >
+            <LinearGradient
+              colors={activeTheme === 'dark' ? ['#0A84FF', '#0066CC'] : ['#007AFF', '#0055D4']}
+              style={styles.loginButton}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
             >
               {loading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.authButtonText}>
-                  {isSignUp ? 'Sign Up' : 'Sign In'}
+                <Text style={styles.loginButtonText}>
+                  {isSignUp ? 'Sign up' : 'Login'}
                 </Text>
               )}
-            </TouchableOpacity>
-          </Animated.View>
-
-          {/* Divider */}
-          <View style={styles.dividerContainer}>
-            <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Text style={[styles.dividerText, { color: colors.textSecondary }]}>OR</Text>
-            <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          </View>
+            </LinearGradient>
+          </TouchableOpacity>
 
           {/* Google Sign In Button */}
           <TouchableOpacity
@@ -371,7 +341,7 @@ export default function AuthScreen() {
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <Ionicons name="logo-google" size={20} color="#EA4335" />
+                <Ionicons name="logo-google" size={20} color="#EA4335" style={{ marginRight: 8 }} />
                 <Text style={[styles.googleButtonText, { color: colors.text }]}>
                   Continue with Google
                 </Text>
@@ -379,23 +349,23 @@ export default function AuthScreen() {
             )}
           </TouchableOpacity>
 
-          {/* Toggle Sign Up/Sign In */}
-          <TouchableOpacity
-            style={styles.toggleContainer}
-            onPress={() => {
-              setIsSignUp(!isSignUp);
-              setPassword('');
-              setConfirmPassword('');
-            }}
-          >
-            <Text style={[styles.toggleText, { color: colors.textSecondary }]}>
-              {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
-
-              <Text style={[styles.toggleLink, { color: colors.primary }]}>
-                {isSignUp ? 'Sign In' : 'Sign Up'}
-              </Text>
+          {/* Sign Up Link */}
+          <View style={styles.signUpContainer}>
+            <Text style={[styles.signUpText, { color: colors.textSecondary }]}>
+              {isSignUp ? "Already have an Account? " : "Don't have an Account? "}
             </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                setIsSignUp(!isSignUp);
+                setPassword('');
+                setConfirmPassword('');
+              }}
+            >
+              <Text style={[styles.signUpLink, { color: colors.primary }]}>
+                {isSignUp ? 'Sign in' : 'Sign up'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -406,102 +376,83 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  gradientContainer: {
-    position: 'absolute',
-    width: width,
-    height: height,
+  topSection: {
+    height: '40%',
+    width: '100%',
   },
-  gradient: {
+  gradientWave: {
     flex: 1,
-    opacity: 0.15,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    overflow: 'hidden',
+  },
+  waveOverlay: {
+    flex: 1,
+    backgroundColor: 'transparent',
+  },
+  bottomSection: {
+    flex: 1,
+    marginTop: -30,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
   },
   scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-    paddingVertical: 40,
+    paddingTop: 10,
   },
-  logoContainer: {
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  logoCircle: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 8,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 10,
+  cardContainer: {
+    paddingHorizontal: 28,
+    paddingTop: 20,
+    paddingBottom: 40,
   },
   title: {
     fontSize: 28,
     fontWeight: '700',
+    marginBottom: 24,
+  },
+  inputGroup: {
+    marginBottom: 24,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
     marginBottom: 8,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 15,
-    marginBottom: 40,
-    textAlign: 'center',
-  },
-  formContainer: {
-    width: '100%',
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 16,
-    gap: 12,
+    paddingVertical: 8,
+  },
+  inputIcon: {
+    marginRight: 10,
   },
   input: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 15,
     paddingVertical: 4,
   },
-  authButton: {
+  underline: {
+    height: 1,
+    marginTop: 4,
+  },
+  loginButton: {
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
-    shadowColor: '#000',
+    marginBottom: 16,
+    shadowColor: '#007AFF',
     shadowOffset: {
       width: 0,
       height: 4,
     },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 5,
   },
-  authButtonText: {
+  loginButtonText: {
     color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '600',
-  },
-  dividerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-    gap: 12,
-  },
-  divider: {
-    flex: 1,
-    height: 1,
-  },
-  dividerText: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
   },
   googleButton: {
     flexDirection: 'row',
@@ -510,28 +461,22 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 1,
-    gap: 12,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    marginBottom: 24,
   },
   googleButtonText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
   },
-  toggleContainer: {
-    marginTop: 24,
+  signUpContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  toggleText: {
+  signUpText: {
     fontSize: 14,
   },
-  toggleLink: {
-    fontWeight: '600',
+  signUpLink: {
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
