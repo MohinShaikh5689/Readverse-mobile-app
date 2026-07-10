@@ -1,0 +1,33 @@
+name: Build iOS IPA
+on:
+  workflow_dispatch: # Allows you to manually trigger the build button
+
+jobs:
+  build:
+    runs-on: macos-latest # The free Mac VM
+    steps:
+      - name: 🏗 Setup Repo
+        uses: actions/checkout@v3
+
+      - name: 🏗 Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: 🏗 Setup EAS
+        run: npm install -g eas-cli
+
+      - name: 📦 Install Dependencies
+        run: npm install
+
+      - name: 👷 Build Unsigned IPA
+        # This runs the local build on the free Mac VM
+        # We use "interactive=false" to skip login prompts
+        run: |
+          npx eas-cli build --platform ios --profile development --local --non-interactive --output build.ipa
+
+      - name: 📤 Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: Readverse-IPA
+          path: build.ipa
