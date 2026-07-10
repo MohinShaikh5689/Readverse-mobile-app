@@ -35,28 +35,38 @@ jobs:
           echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
 
       # No Apple account, no provisioning profile, no certificate - the app is
-      # archived fully unsigned. AltStore/SideStore re-sign it themselves with
-      # your free Apple ID at install time, so it must NOT be signed here.
-      - name: 👷 Archive unsigned app
+      # built fully unsigned. AltStore/SideStore re-sign it themselves with your
+      # free Apple ID at install time, so it must NOT be signed here.
+      #
+      # Deliberately `build`, not `archive`: with signing fully disabled,
+      # `xcodebuild archive` frequently skips copying the .app into
+      # Products/Applications (that copy is normally gated on a successful sign
+      # pass), leaving an empty archive. A plain `build` with an explicit
+      # -derivedDataPath reliably produces the .app regardless of signing status.
+      - name: 👷 Build unsigned app
         run: |
-          xcodebuild archive \
+          xcodebuild build \
             -workspace "${{ steps.xcode-info.outputs.workspace }}" \
             -scheme "${{ steps.xcode-info.outputs.scheme }}" \
             -configuration Release \
-            -archivePath build/ReadVerse.xcarchive \
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
-      # `xcodebuild -exportArchive` requires a signing identity/exportOptions.plist,
-      # which we don't have - so the .ipa is assembled by hand: an .ipa is just a
-      # zip with the .app under a top-level Payload/ folder.
+      # An .ipa is just a zip with the .app under a top-level Payload/ folder -
+      # assembled by hand since `-exportArchive` needs signing info we don't have.
       - name: 📦 Package unsigned IPA
         run: |
-          APP_PATH=$(find build/ReadVerse.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          APP_PATH=$(find build/DerivedData/Build/Products -maxdepth 2 -name "*.app" | head -n 1)
           echo "Found app bundle: $APP_PATH"
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app bundle found under build/DerivedData/Build/Products"
+            find build/DerivedData/Build/Products -maxdepth 3
+            exit 1
+          fi
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
           zip -r build.ipa Payload
