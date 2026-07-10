@@ -7,10 +7,10 @@ jobs:
     runs-on: macos-latest # The free Mac VM
     steps:
       - name: 🏗 Setup Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4 # Updated to v4
 
       - name: 🏗 Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4 # Updated to v4
         with:
           node-version: 18
 
@@ -21,13 +21,11 @@ jobs:
         run: npm install
 
       - name: 👷 Build Unsigned IPA
-        # This runs the local build on the free Mac VM
-        # We use "interactive=false" to skip login prompts
         run: |
           npx eas-cli build --platform ios --profile development --local --non-interactive --output build.ipa
 
       - name: 📤 Upload Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4 # FIXED: Updated from v3 to v4
         with:
           name: Readverse-IPA
           path: build.ipa
