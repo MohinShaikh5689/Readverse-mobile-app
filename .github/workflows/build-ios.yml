@@ -24,13 +24,32 @@ jobs:
         env:
           CI: 1
 
+      # Text-parsing `-list`'s human-readable output previously picked the wrong
+      # scheme (only Pods/dependency targets got built, not the app itself) -
+      # this uses `-list -json` instead and matches against app.json's name,
+      # so it lands on the actual app scheme rather than whatever came first.
       - name: 🔎 Detect Xcode workspace & scheme
         id: xcode-info
         run: |
           WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
-          SCHEME=$(xcodebuild -workspace "$WORKSPACE" -list | awk '/Schemes:/{flag=1;next}/^$/{flag=0}flag' | sed 's/^[ \t]*//' | head -n 1)
-          echo "Detected workspace: $WORKSPACE"
-          echo "Detected scheme: $SCHEME"
+          echo "Workspace: $WORKSPACE"
+
+          APP_NAME=$(node -p "require('./app.json').expo.name")
+          echo "Expo app name: $APP_NAME"
+
+          echo "--- xcodebuild -list -json ---"
+          xcodebuild -workspace "$WORKSPACE" -list -json | tee /tmp/schemes.json
+
+          SCHEME=$(node -e "
+            const { schemes } = require('/tmp/schemes.json').workspace;
+            const appName = '$APP_NAME';
+            const pick = schemes.find(s => s === appName)
+              || schemes.find(s => !/pods/i.test(s))
+              || schemes[0];
+            console.log(pick);
+          ")
+
+          echo "Selected scheme: $SCHEME"
           echo "workspace=$WORKSPACE" >> "$GITHUB_OUTPUT"
           echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
 
@@ -54,7 +73,11 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM=""
 
       # An .ipa is just a zip with the .app under a top-level Payload/ folder -
       # assembled by hand since `-exportArchive` needs signing info we don't have.
