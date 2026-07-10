@@ -1,31 +1,37 @@
-import { MangaChapters, MangaDetails } from "@/utils/api";
+import { MangaChapterSummary, MangaInfo, MangaSource } from "@/utils/api";
 import { createContext, useContext, useState } from "react";
 
 type ReaderContextType = {
   mangaId: string | null;
   setMangaId: (id: string | null) => void;
 
+  source: MangaSource | null;
+  setSource: (source: MangaSource | null) => void;
+
   lastReadChapterUrl: string | null;
   setLastReadChapterUrl: (url: string | null) => void;
 
-   mangaDetails: MangaDetails | null; // or your own type
-   setMangaDetails: (details: MangaDetails | null) => void;
+   mangaDetails: MangaInfo | null;
+   setMangaDetails: (details: MangaInfo | null) => void;
 
-   chapterList: MangaChapters[] | null; // or your own type
-   setChapterList: (list: MangaChapters[] | null) => void;
+   chapterList: MangaChapterSummary[] | null;
+   setChapterList: (list: MangaChapterSummary[] | null) => void;
 };
 
 const ReaderContext = createContext<ReaderContextType | undefined>(undefined);
 
 export const ReaderProvider = ({ children }: { children: React.ReactNode }) => {
     const [mangaId, setMangaId] = useState<string | null>(null);
+    const [source, setSource] = useState<MangaSource | null>(null);
     const [lastReadChapterUrl, setLastReadChapterUrl] = useState<string | null>(null);
-    const [mangaDetails, setMangaDetails] = useState<MangaDetails | null>(null);
-    const [chapterList, setChapterList] = useState<MangaChapters[] | null>(null);
+    const [mangaDetails, setMangaDetails] = useState<MangaInfo | null>(null);
+    const [chapterList, setChapterList] = useState<MangaChapterSummary[] | null>(null);
 
     const value: ReaderContextType = {
         mangaId,
         setMangaId,
+        source,
+        setSource,
         lastReadChapterUrl,
         setLastReadChapterUrl,
         mangaDetails,

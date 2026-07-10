@@ -6,19 +6,31 @@ import { ThemedView } from '@/components/themed-view';
 import { useAuth } from '@/contexts/auth-context';
 import { useI18n } from '@/contexts/i18n-context';
 import { useTheme } from '@/contexts/theme-context';
-import { useSearchProxyManga } from '@/hooks/use-api';
+import { useSearchManga } from '@/hooks/use-api';
 import { getUserAvatarUrl } from '@/lib/user-utils';
+import { MangaSearchResult, MangaSource } from '@/utils/api';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 const { width } = Dimensions.get('window');
 
+type SearchType = 'books' | 'manga' | 'manhwa';
+
 interface SearchResult {
   title: string;
   description: string;
   bookId: string;
   coverUrl: string;
+  source?: MangaSource;
+}
+
+function describeMangaResult(item: MangaSearchResult): string {
+  if (item.source === 'asurascans') {
+    return item.chapters ? `${item.chapters} chapters` : 'Manhwa';
+  }
+  if (item.subheading && item.subheading !== '?') return item.subheading;
+  return [item.type, item.year, item.status].filter(Boolean).join(' • ') || 'Manga';
 }
 
 export default function TabTwoScreen() {
@@ -30,12 +42,17 @@ export default function TabTwoScreen() {
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
-  const [searchType, setSearchType] = useState<'books' | 'manga'>('books');
+  const [searchType, setSearchType] = useState<SearchType>('books');
   const slideAnim = useRef(new Animated.Value(0)).current;
 
-  // Use proxy manga search hook for manga search
-  const { data: mangaSearchData, isLoading: isMangaLoading, isError: isMangaError } = useSearchProxyManga(
+  // Manga (Mangapill) and Manhwa (Asurascans) search hooks - only the active tab's query is enabled
+  const { data: mangaSearchData, isLoading: isMangaLoading, isError: isMangaError } = useSearchManga(
+    'mangapill',
     searchType === 'manga' ? searchQuery : ''
+  );
+  const { data: manhwaSearchData, isLoading: isManhwaLoading, isError: isManhwaError } = useSearchManga(
+    'asurascans',
+    searchType === 'manhwa' ? searchQuery : ''
   );
 
   const handleProfilePress = () => {
@@ -50,10 +67,12 @@ export default function TabTwoScreen() {
     Alert.alert('Search', 'Search feature coming soon!');
   };
 
-  const handleSearchTypeChange = (newType: 'books' | 'manga') => {
+  const searchTypeIndex: Record<SearchType, number> = { books: 0, manga: 1, manhwa: 2 };
+
+  const handleSearchTypeChange = (newType: SearchType) => {
     setSearchType(newType);
     Animated.timing(slideAnim, {
-      toValue: newType === 'manga' ? 1 : 0,
+      toValue: searchTypeIndex[newType],
       duration: 300,
       useNativeDriver: false,
     }).start();
@@ -61,15 +80,14 @@ export default function TabTwoScreen() {
     setHasSearched(false);
   };
 
-  const handleBookPress = (bookId: string) => {
-    if (searchType === 'manga') {
-      // For manga from proxy, we pass the URL as parameter
+  const handleBookPress = (id: string, source?: MangaSource) => {
+    if (source) {
       router.push({
         pathname: '/manga/[id]',
-        params: { id: encodeURIComponent(bookId) }
+        params: { id: encodeURIComponent(id), source },
       });
     } else {
-      router.push(`/book/${bookId}`);
+      router.push(`/book/${id}`);
     }
   };
 
@@ -81,8 +99,8 @@ export default function TabTwoScreen() {
       return;
     }
 
-    // For manga search, use the hook - no need to manually fetch
-    if (searchType === 'manga') {
+    // For manga/manhwa search, use the hooks above - no need to manually fetch
+    if (searchType === 'manga' || searchType === 'manhwa') {
       setHasSearched(true);
       return;
     }
@@ -114,26 +132,39 @@ export default function TabTwoScreen() {
 
   // Update results based on search type
   useEffect(() => {
-    if (searchType === 'manga' && mangaSearchData?.data) {
-      const mangaResults = mangaSearchData.data.map((manga) => ({
+    if (searchType === 'manga' && mangaSearchData?.results) {
+      const mangaResults = mangaSearchData.results.map((manga) => ({
         title: manga.title || 'Unknown Title',
-        description: manga.genres?.join(', ') || 'No description available',
-        bookId: manga.url, // Use URL as the identifier for proxy API
+        description: describeMangaResult(manga),
+        bookId: manga.id,
         coverUrl: manga.image || 'https://via.placeholder.com/150x225?text=No+Cover',
+        source: manga.source,
       }));
       setSearchResults(mangaResults);
       setError(isMangaError ? 'search.searchFailed' : null);
+    } else if (searchType === 'manhwa' && manhwaSearchData?.results) {
+      const manhwaResults = manhwaSearchData.results.map((manga) => ({
+        title: manga.title || 'Unknown Title',
+        description: describeMangaResult(manga),
+        bookId: manga.id,
+        coverUrl: manga.image || 'https://via.placeholder.com/150x225?text=No+Cover',
+        source: manga.source,
+      }));
+      setSearchResults(manhwaResults);
+      setError(isManhwaError ? 'search.searchFailed' : null);
     }
-  }, [mangaSearchData, isMangaError]);
+  }, [searchType, mangaSearchData, manhwaSearchData, isMangaError, isManhwaError]);
 
-  // Update isSearching based on book or manga loading
+  // Update isSearching based on book, manga, or manhwa loading
   useEffect(() => {
     if (searchType === 'books') {
       // isSearching is already handled in performSearch
-    } else {
+    } else if (searchType === 'manga') {
       setIsSearching(isMangaLoading);
+    } else {
+      setIsSearching(isManhwaLoading);
     }
-  }, [isMangaLoading, searchType]);
+  }, [isMangaLoading, isManhwaLoading, searchType]);
 
   // Auto-search with debounce
   useEffect(() => {
@@ -210,6 +241,22 @@ export default function TabTwoScreen() {
                   Manga
                 </ThemedText>
               </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.tabButton,
+                  searchType === 'manhwa' && [styles.tabButtonActive, { borderBottomColor: colors.primary }],
+                ]}
+                onPress={() => handleSearchTypeChange('manhwa')}
+              >
+                <ThemedText
+                  style={[
+                    styles.tabButtonText,
+                    searchType === 'manhwa' && { color: colors.text, fontWeight: '700' },
+                  ]}
+                >
+                  Manhwa
+                </ThemedText>
+              </TouchableOpacity>
             </ScrollView>
           </View>
         </View>
@@ -252,7 +299,7 @@ export default function TabTwoScreen() {
                 <TouchableOpacity
                   key={index}
                   style={[styles.bookCard, { backgroundColor: colors.surface }]}
-                  onPress={() => handleBookPress(book.bookId)}
+                  onPress={() => handleBookPress(book.bookId, book.source)}
                   activeOpacity={0.7}
                 >
                   <View style={styles.cardContent}>
@@ -271,7 +318,7 @@ export default function TabTwoScreen() {
                       <View style={styles.cardFooter}>
                         <TouchableOpacity
                           style={[styles.badgeButton, { borderColor: colors.primary, backgroundColor: colors.primary }]}
-                          onPress={() => handleBookPress(book.bookId)}
+                          onPress={() => handleBookPress(book.bookId, book.source)}
                           activeOpacity={0.8}
                         >
                           <Ionicons name="book" size={12} color="#FFFFFF" />
@@ -311,7 +358,7 @@ export default function TabTwoScreen() {
               Discover & Explore
             </ThemedText>
             <ThemedText style={[styles.initialText, { color: colors.textSecondary }]}>
-              Search for books and manga to get started
+              Search for books, manga, and manhwa to get started
             </ThemedText>
           </View>
         )}

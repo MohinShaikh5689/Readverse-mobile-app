@@ -202,111 +202,46 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-// Proxy Manga/Scraper API Types
-export interface ProxySearchResult {
+// Manga Scraper API Types (manga-scrapper: Mangapill = manga source, Asurascans = manhwa source)
+export type MangaSource = 'mangapill' | 'asurascans';
+
+export interface MangaSearchResult {
+  id: string;
   title: string;
-  url: string;
   image: string;
-  altText: string;
-  rating: number;
-  followers: string;
-  altTitles: string;
-  authorInfo: string;
-  genres: string[];
-  country: string;
-  latestChapter: string;
-  chapterUrl: string;
-  lastUpdated: string;
-  timeAgoText: string;
-  reviews: string;
-  comments: string;
-  isHot: boolean;
-  scrapedAt: string;
-  originalImage: string;
+  subheading?: string;
+  type?: string;
+  year?: string;
+  status?: string;
+  chapters?: string;
+  source: MangaSource;
 }
 
-export interface ProxySearchResponse {
-  success: boolean;
-  data: ProxySearchResult[];
-  total: number;
-  page: number;
-  maxPages: number;
-  searchTerm: string | null;
-  filters: {
-    genres?: string;
-    language?: string;
-    sortBy?: string;
-  };
+export interface MangaSearchResponse {
+  status: number;
+  results: MangaSearchResult[];
 }
 
-export interface MangaDetails {
+export interface MangaChapterSummary {
+  id: string;
   title: string;
-  authors: string[];
-  publishers: string[];
-  genres: string[];
-  readingDirection: string;
-  rating: {
-    score: number;
-    totalVotes?: number;
-  };
+  number?: string | null;
+  date?: string;
+}
+
+export interface MangaInfo {
+  id: string;
+  title: string;
   description: string;
-  coverImage: string;
-  alternativeTitles?: string[];
-  publication?: {
-    status: string;
-    years: string;
-  };
-  language?: {
-    original: string;
-    translatedFrom: string;
-  };
-}
-
-export interface MangaChapters {
-  title: string;
-  number: number;
-  url: string;
-  mangaTitle: string;
-}
-
-export interface MangaChaptersResponse {
-  chapters: MangaChapters[];
-  [key: string]: any;
-}
-
-export interface MangaPage {
-  pageNumber: number;
-  height: number | null;
-  width: number | null;
-  imageUrl: string;
-  proxiedImageUrl: string;
-  alt: string;
-}
-
-export interface MangaPagesResponse {
-  pages: MangaPage[];
-  [key: string]: any;
-}
-
-export interface MangaChapterInfo {
-  title: string;
-  number: number | null;
-  url: string;
-  mangaTitle: string;
-  additionalInfo: string | null;
-}
-
-export interface ProxyMangaByGenreResponse {
-  success: boolean;
-  data: ProxySearchResult[];
-  total: number;
-  page: number;
-  maxPages: number;
-  filters: {
-    genres?: string;
-    language?: string;
-    sortBy?: string;
-  };
+  image: string;
+  type?: string;
+  status?: string;
+  year?: string;
+  genres: string[];
+  authors?: string[];
+  artists?: string[];
+  chapters: MangaChapterSummary[];
+  source: MangaSource;
 }
 
 // API Client

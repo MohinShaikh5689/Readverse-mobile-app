@@ -10,12 +10,12 @@ import {
   CategoriesResponse,
   Category,
   CategoryDetails,
-  MangaChaptersResponse,
-  MangaDetails,
-  MangaPagesResponse,
+  MangaChapterSummary,
+  MangaInfo,
+  MangaSearchResponse,
+  MangaSearchResult,
+  MangaSource,
   Page,
-  ProxyMangaByGenreResponse,
-  ProxySearchResponse,
   SummaryDetails
 } from '../utils/api';
 
@@ -218,138 +218,202 @@ export function useCategories(
   });
 }
 
-// Proxy Scraper API - Manga Hooks
+// Manga Scraper API - Mangapill (manga) + Asurascans (manhwa)
 
-const proxyQueryKeys = {
-  search: {
-    byQuery: (query: string) => ['proxy-manga', 'search', query] as const,
-  },
-  details: {
-    byUrl: (url: string) => ['proxy-manga', 'details', url] as const,
-  },
-  chapters: {
-    byUrl: (url: string) => ['proxy-manga', 'chapters', url] as const,
-  },
-  pages: {
-    byUrl: (url: string) => ['proxy-manga', 'pages', url] as const,
-  },
-  byGenre: {
-    list: (genre: string, page: number) => ['proxy-manga', 'genre', genre, page] as const,
-  },
+const mangaQueryKeys = {
+  search: (source: MangaSource, query: string) => ['manga', source, 'search', query] as const,
+  info: (source: MangaSource, id: string) => ['manga', source, 'info', id] as const,
+  pages: (source: MangaSource, id: string) => ['manga', source, 'pages', id] as const,
+  genre: (genre: string) => ['manga', 'asurascans', 'genre', genre] as const,
 };
 
-const BASE_URL = 'https://proxy-vercel-pix8.vercel.app';
+const MANGA_API_BASE_URL =
+  process.env.EXPO_PUBLIC_MANGA_API || 'https://manga-scrapper-vzbb.vercel.app';
 
-// Search manga by query
-async function searchProxyManga(query: string): Promise<ProxySearchResponse> {
-  const response = await fetch(
-    `${BASE_URL}/api/manga/search?word=${encodeURIComponent(query)}`
-  );
-  if (!response.ok) throw new Error('Failed to search manga');
-  return response.json();
+// Ids from the scraper are source-relative paths (e.g. "manga/2/one-piece" or
+// "comics/solo-leveling-a80d257e/chapter/0") and must keep their "/" separators,
+// so each segment is encoded individually rather than the whole id at once.
+function encodePathId(id: string): string {
+  return id
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
 }
 
-export function useSearchProxyManga(
+// Mangapill images are hotlink-protected and need the scraper's referer-injecting
+// proxy; Asurascans serves its CDN images directly with no such restriction.
+function resolveMangaImage(source: MangaSource, url?: string): string {
+  if (!url) return '';
+  if (source === 'mangapill') {
+    return `${MANGA_API_BASE_URL}/mangapill/images/${url}`;
+  }
+  return url;
+}
+
+function normalizeSearchResult(source: MangaSource, item: any): MangaSearchResult {
+  return {
+    id: item.id,
+    title: item.title,
+    image: resolveMangaImage(source, item.image),
+    subheading: item.subheading,
+    type: item.type,
+    year: item.year,
+    status: item.status,
+    chapters: item.chapters,
+    source,
+  };
+}
+
+function normalizeGenres(genres: unknown): string[] {
+  if (Array.isArray(genres)) return genres;
+  if (typeof genres === 'string' && genres.length > 0) {
+    return genres.split(',').map((g) => g.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+// Mangapill doesn't give a numeric `number` field, only a "Chapter N" title, and
+// Asurascans' raw chapter list is newest-first with an occasional duplicate/stray
+// entry (e.g. two "Chapter 0"s) - so chapter order can't be trusted as scraped and
+// must be derived and re-sorted the same way for both sources.
+function extractChapterNumber(chapter: any): number | null {
+  if (chapter.number !== null && chapter.number !== undefined && chapter.number !== '') {
+    const parsed = parseFloat(chapter.number);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  const match = String(chapter.title || '').match(/(\d+(\.\d+)?)/);
+  return match ? parseFloat(match[1]) : null;
+}
+
+function normalizeChapters(rawChapters: any[]): MangaChapterSummary[] {
+  const seenIds = new Set<string>();
+  const deduped = (rawChapters || []).filter((c: any) => {
+    if (!c?.id || seenIds.has(c.id)) return false;
+    seenIds.add(c.id);
+    return true;
+  });
+
+  return deduped
+    .map((c: any) => {
+      const parsedNumber = extractChapterNumber(c);
+      return {
+        id: c.id,
+        title: c.title,
+        number: c.number ?? (parsedNumber !== null ? String(parsedNumber) : null),
+        date: c.date,
+        _order: parsedNumber ?? -Infinity,
+      };
+    })
+    .sort((a, b) => a._order - b._order) // oldest chapter first
+    .map(({ _order, ...chapter }) => chapter);
+}
+
+function normalizeInfo(source: MangaSource, item: any): MangaInfo {
+  return {
+    id: item.id,
+    title: item.title,
+    description: item.description,
+    image: resolveMangaImage(source, item.image),
+    type: item.type,
+    status: item.status,
+    year: item.year,
+    genres: normalizeGenres(item.genres),
+    authors: item.author ?? item.authors,
+    artists: item.artists,
+    chapters: normalizeChapters(item.chapters),
+    source,
+  };
+}
+
+// Search manga/manhwa by query
+async function searchManga(source: MangaSource, query: string): Promise<MangaSearchResponse> {
+  const response = await fetch(
+    `${MANGA_API_BASE_URL}/${source}/search/${encodeURIComponent(query)}`
+  );
+  if (!response.ok) throw new Error(`Failed to search ${source}`);
+  const json = await response.json();
+  return {
+    status: json.status,
+    results: (json.results || []).map((item: any) => normalizeSearchResult(source, item)),
+  };
+}
+
+export function useSearchManga(
+  source: MangaSource,
   query: string,
-  options?: Omit<UseQueryOptions<ProxySearchResponse, Error>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<MangaSearchResponse, Error>, 'queryKey' | 'queryFn'>
 ) {
   return useQuery({
-    queryKey: proxyQueryKeys.search.byQuery(query),
-    queryFn: () => searchProxyManga(query),
+    queryKey: mangaQueryKeys.search(source, query),
+    queryFn: () => searchManga(source, query),
     staleTime: 10 * 60 * 1000,
     enabled: !!query && query.trim().length > 0,
     ...options,
   });
 }
 
-// Get manga details by URL
-async function fetchMangaDetails(mangaUrl: string): Promise<MangaDetails> {
-  const response = await fetch(
-    `${BASE_URL}/api/manga/details?url=${encodeURIComponent(mangaUrl)}`
-  );
-  if (!response.ok) throw new Error('Failed to fetch manga details');
-  return response.json();
+// Get manga/manhwa info (includes chapter list) by id
+async function fetchMangaInfo(source: MangaSource, id: string): Promise<MangaInfo> {
+  const response = await fetch(`${MANGA_API_BASE_URL}/${source}/info/${encodePathId(id)}`);
+  if (!response.ok) throw new Error(`Failed to fetch ${source} info`);
+  const json = await response.json();
+  return normalizeInfo(source, json.results);
 }
 
-export function useMangaDetails(
-  mangaUrl: string,
-  options?: Omit<UseQueryOptions<MangaDetails, Error>, 'queryKey' | 'queryFn'>
+export function useMangaInfo(
+  source: MangaSource,
+  id: string,
+  options?: Omit<UseQueryOptions<MangaInfo, Error>, 'queryKey' | 'queryFn'>
 ) {
   return useQuery({
-    queryKey: proxyQueryKeys.details.byUrl(mangaUrl),
-    queryFn: () => fetchMangaDetails(mangaUrl),
+    queryKey: mangaQueryKeys.info(source, id),
+    queryFn: () => fetchMangaInfo(source, id),
     staleTime: 10 * 60 * 1000,
-    enabled: !!mangaUrl,
+    enabled: !!source && !!id,
     ...options,
   });
 }
 
-// Get manga chapters by URL
-async function fetchMangaChapters(mangaUrl: string): Promise<MangaChaptersResponse> {
-  const response = await fetch(
-    `${BASE_URL}/api/manga/chapters?url=${encodeURIComponent(mangaUrl)}`
-  );
-  if (!response.ok) throw new Error('Failed to fetch manga chapters');
-  return response.json();
-}
-
-export function useMangaChapters(
-  mangaUrl: string,
-  options?: Omit<UseQueryOptions<MangaChaptersResponse, Error>, 'queryKey' | 'queryFn'>
-) {
-  return useQuery({
-    queryKey: proxyQueryKeys.chapters.byUrl(mangaUrl),
-    queryFn: () => fetchMangaChapters(mangaUrl),
-    staleTime: 10 * 60 * 1000,
-    enabled: !!mangaUrl,
-    ...options,
-  });
-}
-
-// Get manga chapter pages by URL
-async function fetchMangaPages(chapterUrl: string): Promise<MangaPagesResponse> {
-  const response = await fetch(
-    `${BASE_URL}/api/manga/chapter/pages?url=${encodeURIComponent(chapterUrl)}`
-  );
-  if (!response.ok) throw new Error('Failed to fetch manga pages');
-  return response.json();
+// Get chapter page images by chapter id
+async function fetchMangaPages(source: MangaSource, chapterId: string): Promise<string[]> {
+  const response = await fetch(`${MANGA_API_BASE_URL}/${source}/pages/${encodePathId(chapterId)}`);
+  if (!response.ok) throw new Error(`Failed to fetch ${source} pages`);
+  const json = await response.json();
+  const pages: string[] = json.results || [];
+  return pages.map((url) => resolveMangaImage(source, url));
 }
 
 export function useMangaPages(
-  chapterUrl: string,
-  options?: Omit<UseQueryOptions<MangaPagesResponse, Error>, 'queryKey' | 'queryFn'>
+  source: MangaSource,
+  chapterId: string,
+  options?: Omit<UseQueryOptions<string[], Error>, 'queryKey' | 'queryFn'>
 ) {
   return useQuery({
-    queryKey: proxyQueryKeys.pages.byUrl(chapterUrl),
-    queryFn: () => fetchMangaPages(chapterUrl),
+    queryKey: mangaQueryKeys.pages(source, chapterId),
+    queryFn: () => fetchMangaPages(source, chapterId),
     staleTime: 10 * 60 * 1000,
-    enabled: !!chapterUrl,
+    enabled: !!source && !!chapterId,
     ...options,
   });
 }
 
-// Get manga by genre (for homepage sections)
-async function fetchMangaByGenre(genres: string, page: number = 1): Promise<ProxyMangaByGenreResponse> {
-  const params = new URLSearchParams();
-  params.append('genres', genres);
-  params.append('sortby', 'field_score');
-  params.append('page', page.toString());
-
-  const response = await fetch(`${BASE_URL}/api/manga/search?${params.toString()}`);
-  if (!response.ok) throw new Error(`Failed to fetch ${genres} manga`);
-  return response.json();
+// Browse manhwa by genre (Asurascans) for the Webtoons tab
+async function fetchMangaByGenre(genre: string): Promise<MangaSearchResult[]> {
+  const response = await fetch(`${MANGA_API_BASE_URL}/asurascans/genres/${encodeURIComponent(genre)}`);
+  if (!response.ok) throw new Error(`Failed to fetch ${genre} manhwa`);
+  const json = await response.json();
+  return (json.results || []).map((item: any) => normalizeSearchResult('asurascans', item));
 }
 
 export function useMangaByGenre(
-  genres: string,
-  page: number = 1,
-  options?: Omit<UseQueryOptions<ProxyMangaByGenreResponse, Error>, 'queryKey' | 'queryFn'>
+  genre: string,
+  options?: Omit<UseQueryOptions<MangaSearchResult[], Error>, 'queryKey' | 'queryFn'>
 ) {
   return useQuery({
-    queryKey: proxyQueryKeys.byGenre.list(genres, page),
-    queryFn: () => fetchMangaByGenre(genres, page),
+    queryKey: mangaQueryKeys.genre(genre),
+    queryFn: () => fetchMangaByGenre(genre),
     staleTime: 10 * 60 * 1000,
-    enabled: !!genres,
+    enabled: !!genre,
     ...options,
   });
 }

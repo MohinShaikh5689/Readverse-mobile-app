@@ -1,21 +1,26 @@
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/contexts/theme-context";
 import { useReaderContext } from "@/hooks/manga.hook";
-import { useMangaChapters, useMangaDetails } from "@/hooks/use-api";
+import { useMangaInfo } from "@/hooks/use-api";
+import { MangaSource } from "@/utils/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, Dimensions, Image, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Dimensions, Image, Modal, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, TouchableOpacity, View } from "react-native";
 
 const { width } = Dimensions.get('window');
 const COVER_WIDTH = width * 0.5;
 const COVER_HEIGHT = COVER_WIDTH * 1.5;
+const CHAPTERS_PER_PAGE = 50;
 
 export default function MangaDetailsPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, source } = useLocalSearchParams<{ id: string; source: string }>();
   const router = useRouter();
   const { colors } = useTheme();
   const decodedId = id ? decodeURIComponent(id) : "";
+  const mangaSource = (source as MangaSource) || 'mangapill';
   const [isDescriptionExpanded, setIsDescriptionExpanded] = React.useState(false);
+  const [selectedChapterPage, setSelectedChapterPage] = React.useState(0);
+  const [isChapterRangeOpen, setIsChapterRangeOpen] = React.useState(false);
 
   const descriptionRef = React.useRef<View>(null);
   const chaptersRef = React.useRef<View>(null);
@@ -23,40 +28,39 @@ export default function MangaDetailsPage() {
   const scrollViewRef = React.useRef<ScrollView>(null);
 
   // Get reader context to maintain global state
-  const { setMangaId, setMangaDetails, setChapterList, setLastReadChapterUrl } = useReaderContext();
+  const { setMangaId, setSource, setMangaDetails, setChapterList, setLastReadChapterUrl } = useReaderContext();
 
-  console.log("Decoded ID:", decodedId);
+  const { data: mangaData, isLoading: mangaLoading, isError: mangaError } = useMangaInfo(mangaSource, decodedId);
 
-  const { data: mangaData, isLoading: mangaLoading, isError: mangaError } = useMangaDetails(decodedId);
-  const { data: chaptersData, isLoading: chaptersLoading, isError: chaptersError } = useMangaChapters(decodedId);
-  console.log(mangaData);
-  console.log(chaptersData);
+  // Chapters are sorted oldest-first, so the last page holds the newest chapters -
+  // default there so opening a long-running series doesn't land on chapter 1.
+  React.useEffect(() => {
+    const totalChapters = mangaData?.chapters?.length ?? 0;
+    const totalPages = totalChapters > CHAPTERS_PER_PAGE ? Math.ceil(totalChapters / CHAPTERS_PER_PAGE) : 1;
+    setSelectedChapterPage(totalPages - 1);
+  }, [decodedId, mangaSource, mangaData?.chapters?.length]);
 
   // Update global state when data is loaded
   React.useEffect(() => {
     if (mangaData && decodedId) {
       setMangaId(decodedId);
+      setSource(mangaSource);
       setMangaDetails(mangaData);
+      setChapterList(mangaData.chapters);
     }
-  }, [mangaData, decodedId, setMangaId, setMangaDetails]);
-
-  React.useEffect(() => {
-    if (chaptersData?.chapters) {
-      setChapterList(chaptersData.chapters);
-    }
-  }, [chaptersData, setChapterList]);
+  }, [mangaData, decodedId, mangaSource, setMangaId, setSource, setMangaDetails, setChapterList]);
 
 
   const handleBackPress = () => {
     router.back();
   };
 
-  const handleChapterPress = (chapterUrl: string) => {
-    // Save the last read chapter URL in context
-    setLastReadChapterUrl(chapterUrl);
+  const handleChapterPress = (chapterId: string) => {
+    // Save the last read chapter id in context
+    setLastReadChapterUrl(chapterId);
     router.push({
       pathname: '/manga/read/[id]',
-      params: { id: encodeURIComponent(chapterUrl) },
+      params: { id: encodeURIComponent(chapterId), source: mangaSource },
     });
   };
 
@@ -95,8 +99,28 @@ export default function MangaDetailsPage() {
     );
   }
 
-  const chapters = chaptersData?.chapters || [];
+  const chapters = mangaData?.chapters || [];
   const mangaTitle = mangaData.title || "Unknown Manga";
+
+  const isPaginated = chapters.length > CHAPTERS_PER_PAGE;
+  const totalChapterPages = isPaginated ? Math.ceil(chapters.length / CHAPTERS_PER_PAGE) : 1;
+  const chapterPageRanges = isPaginated
+    ? Array.from({ length: totalChapterPages }, (_, pageIndex) => {
+        const start = pageIndex * CHAPTERS_PER_PAGE;
+        const end = Math.min(start + CHAPTERS_PER_PAGE, chapters.length);
+        const rangeChapters = chapters.slice(start, end);
+        const first = rangeChapters[0];
+        const last = rangeChapters[rangeChapters.length - 1];
+        const label = first?.number && last?.number
+          ? `${first.number} - ${last.number}`
+          : `${start + 1} - ${end}`;
+        return { start, end, label };
+      })
+    : [];
+  const activeChapterPage = Math.min(selectedChapterPage, Math.max(totalChapterPages - 1, 0));
+  const visibleChapters = isPaginated
+    ? chapters.slice(chapterPageRanges[activeChapterPage].start, chapterPageRanges[activeChapterPage].end)
+    : chapters;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -111,9 +135,9 @@ export default function MangaDetailsPage() {
         {/* Cover Image */}
         <View style={styles.coverContainer}>
           <View style={[styles.coverWrapper, { backgroundColor: colors.surface }]}>
-            {mangaData.coverImage ? (
+            {mangaData.image ? (
               <Image
-                source={{ uri: mangaData.coverImage }}
+                source={{ uri: mangaData.image }}
                 style={styles.cover}
                 resizeMode="cover"
               />
@@ -140,11 +164,11 @@ export default function MangaDetailsPage() {
 
           {/* Meta Info */}
           <View style={styles.metaRow}>
-            {mangaData.rating && (
+            {mangaData.status && (
               <View style={[styles.metaChip, { backgroundColor: colors.surface }]}>
-                <Ionicons name="star" size={16} color="#FFD700" />
+                <Ionicons name="time-outline" size={16} color={colors.textSecondary} />
                 <ThemedText style={[styles.metaText, { color: colors.textSecondary }]}>
-                  {mangaData.rating.score} / 10
+                  {mangaData.status}
                 </ThemedText>
               </View>
             )}
@@ -205,37 +229,43 @@ export default function MangaDetailsPage() {
 
           {/* Chapters Section */}
           <View ref={chaptersRef} style={styles.section}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Chapters {chapters.length > 0 ? `(${chapters.length})` : ''}
-            </ThemedText>
-
-            {chaptersLoading ? (
-              <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color={colors.primary} />
-              </View>
-            ) : chaptersError ? (
-              <ThemedText style={[styles.errorText, { color: colors.error }]}>
-                Failed to load chapters
+            <View style={styles.chaptersSectionHeader}>
+              <ThemedText type="subtitle" style={[styles.sectionTitle, styles.chaptersSectionTitle]}>
+                Chapters {chapters.length > 0 ? `(${chapters.length})` : ''}
               </ThemedText>
-            ) : chapters.length > 0 ? (
+              {isPaginated && (
+                <TouchableOpacity
+                  style={[styles.chapterRangeTrigger, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => setIsChapterRangeOpen(true)}
+                  activeOpacity={0.7}
+                >
+                  <ThemedText style={[styles.chapterRangeTriggerText, { color: colors.text }]}>
+                    {chapterPageRanges[activeChapterPage]?.label}
+                  </ThemedText>
+                  <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {chapters.length > 0 ? (
               <ScrollView
                 style={styles.chaptersScrollContainer}
                 nestedScrollEnabled={true}
               >
                 <View style={styles.chaptersList}>
-                  {chapters.map((chapter, index) => (
+                  {visibleChapters.map((chapter, index) => (
                     <TouchableOpacity
-                      key={index}
+                      key={chapter.id || index}
                       style={[styles.chapterItem, { backgroundColor: colors.surface }]}
-                      onPress={() => handleChapterPress(chapter.url)}
+                      onPress={() => handleChapterPress(chapter.id)}
                     >
                       <View style={styles.chapterInfo}>
                         <ThemedText style={[styles.chapterTitle, { color: colors.text }]} numberOfLines={2}>
                           {chapter.title}
                         </ThemedText>
-                        {chapter.number !== null && (
+                        {chapter.date && (
                           <ThemedText style={[styles.chapterNumber, { color: colors.textSecondary }]}>
-                            Chapter {chapter.number}
+                            {chapter.date}
                           </ThemedText>
                         )}
                       </View>
@@ -251,30 +281,75 @@ export default function MangaDetailsPage() {
             )}
           </View>
 
+          {/* Chapter Range Picker */}
+          {isPaginated && (
+            <Modal
+              visible={isChapterRangeOpen}
+              transparent
+              animationType="fade"
+              onRequestClose={() => setIsChapterRangeOpen(false)}
+            >
+              <TouchableOpacity
+                style={styles.modalOverlay}
+                activeOpacity={1}
+                onPress={() => setIsChapterRangeOpen(false)}
+              >
+                <View style={[styles.chapterRangeModal, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <ThemedText type="subtitle" style={[styles.chapterRangeModalTitle, { color: colors.text }]}>
+                    Select Chapter Range
+                  </ThemedText>
+                  <ScrollView style={styles.chapterRangeModalList}>
+                    {chapterPageRanges.map((range, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        style={[
+                          styles.chapterRangeOption,
+                          { borderBottomColor: colors.border },
+                          index === activeChapterPage && { backgroundColor: colors.surface },
+                        ]}
+                        onPress={() => {
+                          setSelectedChapterPage(index);
+                          setIsChapterRangeOpen(false);
+                        }}
+                      >
+                        <ThemedText style={[styles.chapterRangeOptionText, { color: colors.text }]}>
+                          {range.label}
+                        </ThemedText>
+                        {index === activeChapterPage && (
+                          <Ionicons name="checkmark" size={18} color={colors.primary} />
+                        )}
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              </TouchableOpacity>
+            </Modal>
+          )}
+
           {/* Publication Info */}
-          {mangaData.publication && (
+          {(mangaData.type || mangaData.year) && (
             <View style={styles.section}>
               <ThemedText type="subtitle" style={styles.sectionTitle}>
                 Publication Info
               </ThemedText>
               <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
-                {mangaData.publication.status && (
+                {mangaData.type && (
                   <View style={styles.infoRow}>
                     <ThemedText style={[styles.infoLabel, { color: colors.textSecondary }]}>
-                      Status:
+                      Type:
                     </ThemedText>
                     <ThemedText style={[styles.infoValue, { color: colors.text }]}>
-                      {mangaData.publication.status}
+                      {mangaData.type}
                     </ThemedText>
                   </View>
                 )}
-                {mangaData.publication.years && (
+                {mangaData.year && (
                   <View style={styles.infoRow}>
                     <ThemedText style={[styles.infoLabel, { color: colors.textSecondary }]}>
-                      Years:
+                      Year:
                     </ThemedText>
                     <ThemedText style={[styles.infoValue, { color: colors.text }]}>
-                      {mangaData.publication.years}
+                      {mangaData.year}
                     </ThemedText>
                   </View>
                 )}
@@ -283,32 +358,20 @@ export default function MangaDetailsPage() {
           )}
 
           {/* Additional Details */}
-          {(mangaData.readingDirection || mangaData.publishers) && (
+          {mangaData.artists && mangaData.artists.length > 0 && (
             <View style={styles.section}>
               <ThemedText type="subtitle" style={styles.sectionTitle}>
                 Details
               </ThemedText>
               <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
-                {mangaData.readingDirection && (
-                  <View style={styles.infoRow}>
-                    <ThemedText style={[styles.infoLabel, { color: colors.textSecondary }]}>
-                      Reading Direction:
-                    </ThemedText>
-                    <ThemedText style={[styles.infoValue, { color: colors.text }]}>
-                      {mangaData.readingDirection}
-                    </ThemedText>
-                  </View>
-                )}
-                {mangaData.publishers && mangaData.publishers.length > 0 && (
-                  <View style={styles.infoRow}>
-                    <ThemedText style={[styles.infoLabel, { color: colors.textSecondary }]}>
-                      Publishers:
-                    </ThemedText>
-                    <ThemedText style={[styles.infoValue, { color: colors.text }]}>
-                      {mangaData.publishers.join(', ')}
-                    </ThemedText>
-                  </View>
-                )}
+                <View style={styles.infoRow}>
+                  <ThemedText style={[styles.infoLabel, { color: colors.textSecondary }]}>
+                    Artists:
+                  </ThemedText>
+                  <ThemedText style={[styles.infoValue, { color: colors.text }]}>
+                    {mangaData.artists.join(', ')}
+                  </ThemedText>
+                </View>
               </View>
             </View>
           )}
@@ -418,6 +481,64 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     marginBottom: 12,
+  },
+  chaptersSectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 12,
+  },
+  chaptersSectionTitle: {
+    marginBottom: 0,
+    flexShrink: 1,
+  },
+  chapterRangeTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    gap: 6,
+  },
+  chapterRangeTriggerText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  chapterRangeModal: {
+    width: '100%',
+    maxHeight: '70%',
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
+  },
+  chapterRangeModalTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 12,
+  },
+  chapterRangeModalList: {
+    maxHeight: 360,
+  },
+  chapterRangeOption: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+  },
+  chapterRangeOptionText: {
+    fontSize: 15,
+    fontWeight: '500',
   },
   chaptersList: {
     gap: 12,

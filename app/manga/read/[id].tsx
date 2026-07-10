@@ -1,5 +1,6 @@
 import { useReaderContext } from '@/hooks/manga.hook';
 import { useMangaPages } from '@/hooks/use-api';
+import { MangaSource } from '@/utils/api';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
@@ -8,43 +9,49 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 export default function ReadMangaPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
-  const { data: pagesData, isLoading, isError } = useMangaPages(id);
-  
+  const { id, source } = useLocalSearchParams<{ id: string; source: string }>();
+  const decodedChapterId = id ? decodeURIComponent(id) : '';
+
   // Get global state from reader context
-  const { chapterList, lastReadChapterUrl, setLastReadChapterUrl } = useReaderContext();
-  
-  console.log(pagesData);
+  const { chapterList, source: contextSource, setLastReadChapterUrl } = useReaderContext();
+  const mangaSource = (source as MangaSource) || contextSource || 'mangapill';
+
+  const router = useRouter();
+  const { data: pages, isLoading, isError } = useMangaPages(mangaSource, decodedChapterId);
 
   // Find current chapter index and navigation options
   const currentChapterIndex = React.useMemo(() => {
-    if (!chapterList || !id) return -1;
-    const decodedId = decodeURIComponent(id);
-    return chapterList.findIndex(chapter => chapter.url === decodedId);
-  }, [chapterList, id]);
+    if (!chapterList || !decodedChapterId) return -1;
+    return chapterList.findIndex(chapter => chapter.id === decodedChapterId);
+  }, [chapterList, decodedChapterId]);
 
-  const hasNextChapter = currentChapterIndex >= 0 && currentChapterIndex < (chapterList?.length ?? 0) - 1;
-  const hasPreviousChapter = currentChapterIndex > 0;
+  // Chapters are normalized oldest-first (see normalizeChapters in hooks/use-api.ts),
+  // so moving to a higher chapter number means moving to a higher array index.
+  const nextChapterIndex = currentChapterIndex + 1;
+  const previousChapterIndex = currentChapterIndex - 1;
+
+  const chapterListLength = chapterList?.length ?? 0;
+  const hasNextChapter = currentChapterIndex >= 0 && nextChapterIndex >= 0 && nextChapterIndex < chapterListLength;
+  const hasPreviousChapter = currentChapterIndex >= 0 && previousChapterIndex >= 0 && previousChapterIndex < chapterListLength;
 
   const handleNextChapter = () => {
     if (hasNextChapter && chapterList) {
-      const nextChapter = chapterList[currentChapterIndex + 1];
-      setLastReadChapterUrl(nextChapter.url);
+      const nextChapter = chapterList[nextChapterIndex];
+      setLastReadChapterUrl(nextChapter.id);
       router.push({
         pathname: '/manga/read/[id]',
-        params: { id: encodeURIComponent(nextChapter.url) },
+        params: { id: encodeURIComponent(nextChapter.id), source: mangaSource },
       });
     }
   };
 
   const handlePreviousChapter = () => {
     if (hasPreviousChapter && chapterList) {
-      const previousChapter = chapterList[currentChapterIndex - 1];
-      setLastReadChapterUrl(previousChapter.url);
+      const previousChapter = chapterList[previousChapterIndex];
+      setLastReadChapterUrl(previousChapter.id);
       router.push({
         pathname: '/manga/read/[id]',
-        params: { id: encodeURIComponent(previousChapter.url) },
+        params: { id: encodeURIComponent(previousChapter.id), source: mangaSource },
       });
     }
   };
@@ -57,8 +64,6 @@ export default function ReadMangaPage() {
   }, [currentChapterIndex, chapterList]);
 
 
-
-  const pages = pagesData?.pages.map(page => page.imageUrl) || [];
 
   // Generate HTML with all images
   const generateHTML = (pages: string[]) => {
@@ -156,21 +161,6 @@ export default function ReadMangaPage() {
         console.error('Failed to load image ' + (index + 1));
       });
     });
-    
-    // Enable pinch zoom and prevent unwanted behaviors
-    let isZooming = false;
-    
-    document.addEventListener('gesturestart', function(e) {
-      isZooming = true;
-    });
-    
-    document.addEventListener('gestureend', function(e) {
-      isZooming = false;
-    });
-    
-    document.addEventListener('gesturechange', function(e) {
-      e.preventDefault();
-    });
   </script>
 </body>
 </html>
@@ -189,7 +179,7 @@ export default function ReadMangaPage() {
     );
   }
 
-  if (isError || !pagesData) {
+  if (isError || !pages) {
     return (
       <SafeAreaProvider  style={styles.container}>
         <StatusBar hidden />
@@ -201,7 +191,7 @@ export default function ReadMangaPage() {
     );
   }
 
-  if (pagesData.length === 0) {
+  if (pages.length === 0) {
     return (
       <SafeAreaProvider  style={styles.container}>
         <StatusBar hidden />
@@ -234,6 +224,7 @@ export default function ReadMangaPage() {
       </View>
 
       <WebView
+        key={`${mangaSource}:${decodedChapterId}`}
         source={{ html: generateHTML(pages) }}
         style={styles.webview}
         showsVerticalScrollIndicator={false}
@@ -242,7 +233,8 @@ export default function ReadMangaPage() {
         javaScriptEnabled={true}
         domStorageEnabled={true}
         scalesPageToFit={true}
-        pinchGestureEnabled={true}
+        setBuiltInZoomControls={true}
+        setDisplayZoomControls={false}
         allowsInlineMediaPlayback={true}
         startInLoadingState={true}
         renderLoading={() => (

@@ -8,6 +8,7 @@ import { useI18n } from '@/contexts/i18n-context';
 import { useTheme } from '@/contexts/theme-context';
 import { useMangaByGenre } from '@/hooks/use-api';
 import { getUserAvatarUrl } from '@/lib/user-utils';
+import { MangaSearchResult } from '@/utils/api';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -17,12 +18,12 @@ export default function MangasScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
 
-  // Fetch different manga categories
-  const { data: actionData, isLoading: actionLoading } = useMangaByGenre('action', 0);
-  const { data: romanceData, isLoading: romanceLoading } = useMangaByGenre('romance', 0);
-  const { data: comedyData, isLoading: comedyLoading } = useMangaByGenre('comedy', 0);
-  const { data: dramaData, isLoading: dramaLoading } = useMangaByGenre('drama', 0);
-  const { data: horrorData, isLoading: horrorLoading } = useMangaByGenre('horror', 0);
+  // Fetch different manhwa (Asurascans) genre sections
+  const { data: actionData, isLoading: actionLoading } = useMangaByGenre('action');
+  const { data: romanceData, isLoading: romanceLoading } = useMangaByGenre('romance');
+  const { data: comedyData, isLoading: comedyLoading } = useMangaByGenre('comedy');
+  const { data: dramaData, isLoading: dramaLoading } = useMangaByGenre('drama');
+  const { data: fantasyData, isLoading: fantasyLoading } = useMangaByGenre('fantasy');
 
   const handleProfilePress = () => {
     router.push('/(tabs)/account');
@@ -36,18 +37,16 @@ export default function MangasScreen() {
     router.push('/(tabs)/explore');
   };
 
-  const renderMangaCard = (manga: any, index: number) => {
+  const renderMangaCard = (manga: MangaSearchResult, index: number) => {
     return (
       <TouchableOpacity
         key={index}
         style={[styles.mangaCard, { backgroundColor: colors.surface }]}
         onPress={() => {
-          if (manga.url) {
-            router.push({
-              pathname: '/manga/[id]',
-              params: { id: encodeURIComponent(manga.url) },
-            });
-          }
+          router.push({
+            pathname: '/manga/[id]',
+            params: { id: encodeURIComponent(manga.id), source: 'asurascans' },
+          });
         }}
       >
         {manga.image && (
@@ -58,31 +57,15 @@ export default function MangasScreen() {
               resizeMode="cover"
               onError={(error) => console.log('Image failed to load:', error)}
             />
-            {manga.rating && (
-              <View style={styles.mangaRating}>
-                <Ionicons name="star" size={12} color="#FFD700" />
-                <ThemedText style={styles.ratingText}>{manga.rating}</ThemedText>
-              </View>
-            )}
-            {manga.isHot && (
-              <View style={styles.hotBadge}>
-                <ThemedText style={styles.hotText}>🔥 Hot</ThemedText>
-              </View>
-            )}
           </View>
         )}
         <View style={styles.mangaInfo}>
           <ThemedText style={styles.mangaTitle} numberOfLines={2}>
             {manga.title}
           </ThemedText>
-          {manga.genres && manga.genres.length > 0 && (
+          {manga.chapters && (
             <ThemedText style={[styles.mangaGenres, { color: colors.textSecondary }]} numberOfLines={1}>
-              {manga.genres.slice(0, 2).join(', ')}
-            </ThemedText>
-          )}
-          {manga.authorInfo && (
-            <ThemedText style={[styles.mangaAuthor, { color: colors.textSecondary }]} numberOfLines={1}>
-              {manga.authorInfo}
+              {manga.chapters} Chapters
             </ThemedText>
           )}
         </View>
@@ -90,7 +73,7 @@ export default function MangasScreen() {
     );
   };
 
-  const renderSection = (title: string, data: any, isLoading: boolean) => {
+  const renderSection = (title: string, data: MangaSearchResult[] | undefined, isLoading: boolean) => {
     if (isLoading) {
       return (
         <View key={title} style={styles.section}>
@@ -104,11 +87,11 @@ export default function MangasScreen() {
       );
     }
 
-    if (!data?.data || !Array.isArray(data.data) || data.data.length === 0) {
+    if (!data || !Array.isArray(data) || data.length === 0) {
       return null;
     }
 
-    const mangaItems = data.data.slice(0, 6);
+    const mangaItems = data.slice(0, 6);
 
     return (
       <View key={title} style={styles.section}>
@@ -125,7 +108,7 @@ export default function MangasScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.mangaScroll}
         >
-          {mangaItems.map((manga: any, index: number) => renderMangaCard(manga, index))}
+          {mangaItems.map((manga, index) => renderMangaCard(manga, index))}
         </ScrollView>
       </View>
     );
@@ -151,17 +134,17 @@ export default function MangasScreen() {
             </ThemedText>
           </View>
           <ThemedText style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Discover trending manga and webtoons
+            Discover trending manhwa and webtoons
           </ThemedText>
         </View>
 
         {/* Manga Sections */}
         <View style={styles.sectionsContainer}>
-          {renderSection('Action Manga', actionData, actionLoading)}
+          {renderSection('Action Manhwa', actionData, actionLoading)}
           {renderSection('Romance Stories', romanceData, romanceLoading)}
           {renderSection('Comedy Hits', comedyData, comedyLoading)}
           {renderSection('Drama Series', dramaData, dramaLoading)}
-          {renderSection('Horror Tales', horrorData, horrorLoading)}
+          {renderSection('Fantasy Worlds', fantasyData, fantasyLoading)}
         </View>
 
         <View style={styles.bottomSpacing} />
@@ -238,37 +221,6 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#f0f0f0',
   },
-  mangaRating: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  ratingText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFD700',
-  },
-  hotBadge: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: '#FF6B6B',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  hotText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#fff',
-  },
   mangaInfo: {
     padding: 10,
     minHeight: 90,
@@ -283,9 +235,6 @@ const styles = StyleSheet.create({
   mangaGenres: {
     fontSize: 11,
     marginBottom: 4,
-  },
-  mangaAuthor: {
-    fontSize: 10,
   },
   loadingContainer: {
     paddingVertical: 20,
