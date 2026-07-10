@@ -5,29 +5,64 @@ on:
 jobs:
   build:
     runs-on: macos-latest # The free Mac VM
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - name: 🏗 Setup Repo
-        uses: actions/checkout@v4 # Updated to v4
+        uses: actions/checkout@v4
 
       - name: 🏗 Setup Node
-        uses: actions/setup-node@v4 # Updated to v4
+        uses: actions/setup-node@v4
         with:
           node-version: 18
-
-      - name: 🏗 Setup EAS
-        run: npm install -g eas-cli
 
       - name: 📦 Install Dependencies
         run: npm install
 
-      - name: 👷 Build Ad-hoc IPA
+      # Generates the native ios/ project from app.json (Expo "prebuild"/CNG).
+      # This also runs `pod install` automatically as its final step.
+      - name: 🏗 Prebuild iOS project
+        run: npx expo prebuild --platform ios --clean
+        env:
+          CI: 1
+
+      - name: 🔎 Detect Xcode workspace & scheme
+        id: xcode-info
         run: |
-          npx eas-cli build --platform ios --profile preview --local --non-interactive --output build.ipa
+          WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          SCHEME=$(xcodebuild -workspace "$WORKSPACE" -list | awk '/Schemes:/{flag=1;next}/^$/{flag=0}flag' | sed 's/^[ \t]*//' | head -n 1)
+          echo "Detected workspace: $WORKSPACE"
+          echo "Detected scheme: $SCHEME"
+          echo "workspace=$WORKSPACE" >> "$GITHUB_OUTPUT"
+          echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
+
+      # No Apple account, no provisioning profile, no certificate - the app is
+      # archived fully unsigned. AltStore/SideStore re-sign it themselves with
+      # your free Apple ID at install time, so it must NOT be signed here.
+      - name: 👷 Archive unsigned app
+        run: |
+          xcodebuild archive \
+            -workspace "${{ steps.xcode-info.outputs.workspace }}" \
+            -scheme "${{ steps.xcode-info.outputs.scheme }}" \
+            -configuration Release \
+            -archivePath build/ReadVerse.xcarchive \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      # `xcodebuild -exportArchive` requires a signing identity/exportOptions.plist,
+      # which we don't have - so the .ipa is assembled by hand: an .ipa is just a
+      # zip with the .app under a top-level Payload/ folder.
+      - name: 📦 Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/ReadVerse.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found app bundle: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r build.ipa Payload
 
       - name: 📤 Upload Artifact
-        uses: actions/upload-artifact@v4 # FIXED: Updated from v3 to v4
+        uses: actions/upload-artifact@v4
         with:
-          name: Readverse-IPA
+          name: Readverse-IPA-Unsigned
           path: build.ipa
