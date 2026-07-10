@@ -5,6 +5,8 @@ on:
 jobs:
   build:
     runs-on: macos-latest # The free Mac VM
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - name: 🏗 Setup Repo
         uses: actions/checkout@v4 # Updated to v4
@@ -20,9 +22,9 @@ jobs:
       - name: 📦 Install Dependencies
         run: npm install
 
-      - name: 👷 Build Unsigned IPA
+      - name: 👷 Build Ad-hoc IPA
         run: |
-          npx eas-cli build --platform ios --profile development --local --non-interactive --output build.ipa
+          npx eas-cli build --platform ios --profile preview --local --non-interactive --output build.ipa
 
       - name: 📤 Upload Artifact
         uses: actions/upload-artifact@v4 # FIXED: Updated from v3 to v4
