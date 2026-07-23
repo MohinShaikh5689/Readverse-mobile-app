@@ -4,6 +4,7 @@ import { useI18n } from '@/contexts/i18n-context';
 import { useTheme } from '@/contexts/theme-context';
 import { useBookmarks } from '@/hooks/use-bookmarks';
 import { useCompletedProgress, useIncompleteProgress } from '@/hooks/use-progress';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -20,6 +21,7 @@ import {
 export default function LibraryScreen() {
   const { colors } = useTheme();
   const { language } = useI18n();
+  const tabBarHeight = useBottomTabBarHeight();
   const [activeTab, setActiveTab] = useState<'all' | 'saved' | 'complete'>('all');
   
   // Fetch data
@@ -121,7 +123,7 @@ export default function LibraryScreen() {
       {/* Content */}
       <ScrollView
         style={styles.content}
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={[styles.contentContainer, { paddingBottom: tabBarHeight + 16 }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />

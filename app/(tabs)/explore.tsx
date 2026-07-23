@@ -1,4 +1,5 @@
 import { ActivityIndicator, Alert, Animated, Dimensions, Image, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { AppHeader } from '@/components/app-header';
 import { ThemedText } from '@/components/themed-text';
@@ -37,6 +38,7 @@ export default function TabTwoScreen() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const { language, t } = useI18n();
+  const tabBarHeight = useBottomTabBarHeight();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -176,7 +178,10 @@ export default function TabTwoScreen() {
   }, [searchQuery, language]);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingBottom: tabBarHeight + 16 }}
+    >
       <ThemedView style={styles.container}>
         {/* Header */}
         <AppHeader

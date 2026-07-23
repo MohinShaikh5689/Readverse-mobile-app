@@ -22,19 +22,24 @@ export function AppHeader({
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { 
-      backgroundColor: colors.background,
-      paddingTop: insets.top + 12,
-    }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+          paddingTop: insets.top + 12,
+        },
+      ]}
+    >
       {/* Left Section - Logo */}
       <View style={styles.leftSection}>
         <View style={[styles.logoContainer, { backgroundColor: colors.primary }]}>
-          <Image 
+          <Image
             source={require('@/assets/images/icon.jpg')}
             style={styles.logoImage}
           />
         </View>
-        
+
         {/* Language Dropdown */}
         <LanguageDropdown />
       </View>
@@ -64,8 +69,8 @@ export function AppHeader({
         >
           <View style={[styles.profileCircle, { backgroundColor: colors.primary }]}>
             {userAvatarUrl ? (
-              <Image 
-                source={{ uri: userAvatarUrl }} 
+              <Image
+                source={{ uri: userAvatarUrl }}
                 style={styles.profileImage}
               />
             ) : (

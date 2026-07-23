@@ -1,4 +1,5 @@
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { AppHeader } from '@/components/app-header';
 import { BlockRenderer } from '@/components/block-renderer';
@@ -17,6 +18,7 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const { language, t } = useI18n();
+  const tabBarHeight = useBottomTabBarHeight();
   const { data: homePage, isLoading, error } = useHomePage();
   const { data: incompleteProgress, isLoading: isLoadingProgress } = useIncompleteProgress(1, language);
 
@@ -42,7 +44,10 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingBottom: tabBarHeight + 16 }}
+    >
       <ThemedView style={styles.container}>
         {/* Header */}
         <AppHeader

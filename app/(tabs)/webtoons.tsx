@@ -1,4 +1,5 @@
 import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { AppHeader } from '@/components/app-header';
 import { ThemedText } from '@/components/themed-text';
@@ -17,6 +18,7 @@ export default function MangasScreen() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const { t } = useI18n();
+  const tabBarHeight = useBottomTabBarHeight();
 
   // Fetch different manhwa (Asurascans) genre sections
   const { data: actionData, isLoading: actionLoading } = useMangaByGenre('action');
@@ -115,7 +117,10 @@ export default function MangasScreen() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingBottom: tabBarHeight + 16 }}
+    >
       <ThemedView style={styles.container}>
         {/* Header */}
         <AppHeader

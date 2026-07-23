@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useI18n } from '@/contexts/i18n-context';
 import { useTheme } from '@/contexts/theme-context';
 import { getUserAvatarUrl, getUserDisplayName } from '@/lib/user-utils';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -23,6 +24,7 @@ export default function AccountScreen() {
   const { user, signOut } = useAuth();
   const { colors } = useTheme();
   const { t, language } = useI18n();
+  const tabBarHeight = useBottomTabBarHeight();
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
 
   const avatarUrl = getUserAvatarUrl(user);
@@ -62,7 +64,10 @@ export default function AccountScreen() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }}>
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ paddingBottom: tabBarHeight + 16 }}
+    >
       <ThemedView style={styles.container}>
         {/* Header */}
         <AppHeader
